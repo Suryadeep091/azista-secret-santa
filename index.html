@@ -70,7 +70,7 @@ dialog::backdrop{background:#4b060ccc}
 #wishes .row{display:flex;gap:8px;margin-top:6px}
 #wishes .row button{font-size:15px;padding-inline:14px}
 form h3{font-size:25px;color:var(--red);margin-bottom:8px}
-.tip{margin:0;color:var(--soft)}
+.tip{margin:0;color:var(--soft)}.tip b{color:var(--red);font-size:18px}
 form label{display:block;margin:10px 0 4px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #wish .row{margin-top:14px}
@@ -142,7 +142,7 @@ footer p{margin:0;max-width:66ch}
   <ul id="wishes"></ul>
   <form id="wish" novalidate>
    <h3 id="mode">Add a wish</h3>
-   <p class="tip">One wish at a time. Add as many as you like.</p>
+   <p class="tip">Keep each wish under or around <b>₹500</b>. Add as many as you like, one at a time.</p>
    <label for="text">What should your angel know?</label><textarea id="text" maxlength="500"></textarea>
    <label for="link">Link to it (optional)</label><input id="link" type="text" inputmode="url" maxlength="2000" placeholder="https://" autocomplete="off">
    <p class="err" id="err" role="alert"></p>
