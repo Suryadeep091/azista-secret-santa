@@ -70,6 +70,7 @@ dialog::backdrop{background:#4b060ccc}
 #wishes .row{display:flex;gap:8px;margin-top:6px}
 #wishes .row button{font-size:15px;padding-inline:14px}
 form h3{font-size:25px;color:var(--red);margin-bottom:8px}
+.tip{margin:0;color:var(--soft)}
 form label{display:block;margin:10px 0 4px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #wish .row{margin-top:14px}
@@ -141,6 +142,7 @@ footer p{margin:0;max-width:66ch}
   <ul id="wishes"></ul>
   <form id="wish" novalidate>
    <h3 id="mode">Add a wish</h3>
+   <p class="tip">One wish at a time. Add as many as you like.</p>
    <label for="text">What should your angel know?</label><textarea id="text" maxlength="500"></textarea>
    <label for="link">Link to it (optional)</label><input id="link" type="text" inputmode="url" maxlength="2000" placeholder="https://" autocomplete="off">
    <p class="err" id="err" role="alert"></p>
@@ -190,7 +192,7 @@ function drawPeople(){
   if(loaded)say(!all.length?'The stockings are going up soon. Please check back shortly.':!list.length?'No name matches that search.':'');
 }
 function drawWishes(){
-  if(!cur)return; const ws=wishesOf(cur);
+  if(!cur)return; const ws=wishesOf(cur); label();
   $('wishes').replaceChildren(...(ws.length?ws.map(([id,w])=>{
     const li=el('li'); if(w.text)li.append(el('p',w.text));
     if(/^https?:\/\//i.test(w.link||'')){const a=el('a');let t=w.link;try{const u=new URL(w.link);t='Open link on '+u.hostname.replace(/^www\./,'')}catch{}
@@ -199,10 +201,11 @@ function drawWishes(){
     e.onclick=()=>edit(id,w);d.onclick=()=>remove(id,w,d);r.append(e,d);li.append(r);return li})
     :[el('li','Nothing here yet, and somewhere an angel is panicking. Add a wish below.')]));
 }
+const label=()=>{const more=cur&&wishesOf(cur).length;$('mode').textContent=editing?'Edit this wish':more?'Add another wish':'Add a wish';$('save').textContent=editing?'Save wish':more?'Add another wish':'Add wish'};
 const draw=()=>{drawPeople();drawWishes()};
 
 function edit(id,w){editing=id?{id,at:w.at}:null;$('text').value=w?.text||'';$('link').value=w?.link||'';$('err').textContent='';
-  $('mode').textContent=id?'Edit this wish':'Add a wish';$('save').textContent=id?'Save wish':'Add wish';$('cancel').hidden=!id;if(id)$('text').focus()}
+  label();$('cancel').hidden=!id;if(id)$('text').focus()}
 async function remove(id,w,b){b.disabled=true;const p=cur;
   try{await api('DELETE',`wishes/${p}/${id}`);setAt(`wishes/${p}/${id}`,null);if(editing?.id===id)edit();removed={p,id,w};$('undo').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('undo').hidden=true,8000);draw()}
   catch{b.disabled=false;$('err').textContent='That wish was not removed. Check your connection and try again.'}}
