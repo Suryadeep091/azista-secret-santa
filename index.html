@@ -238,12 +238,17 @@ addEventListener('hashchange',route);
 
 if(!DB)say('The stockings are going up soon. Please check back shortly.');
 else{
+  let live=false;
+  const show=()=>{const first=!loaded;loaded=true;draw();if(first)route()};
+  // Plain fetch for a fast first load, repeated only while the live stream is down or blocked
+  const poll=async()=>{if(live||document.hidden&&loaded)return;try{const d=await api('GET','');if(!live&&!$('save').disabled){data=d||{};show()}}catch{if(!loaded)say('The wishlists could not be loaded. Still trying. Check your connection.')}};
+  poll();setInterval(poll,10000);
   const es=new EventSource(DB+'/.json');
   const on=patch=>e=>{const m=JSON.parse(e.data);if(!m)return;
     if(patch)for(const[k,v]of Object.entries(m.data||{}))setAt(m.path+'/'+k,v);else setAt(m.path,m.data);
-    const first=!loaded;loaded=true;draw();if(first)route()};
+    live=true;show()};
   es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
-  es.onerror=()=>{if(!loaded)say('The wishlists could not be loaded. Still trying. Check your connection.')};
+  es.onerror=()=>{live=false};
 }
 }
 </script>
