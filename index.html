@@ -35,6 +35,7 @@ header p{margin:0;font-weight:600;color:var(--red)}
 .say{align-self:center;padding-block:36px 84px}
 h1{font-size:clamp(38px,5.6vw,66px)}
 .say p{font-size:18px;max-width:36ch;margin:16px 0 0}
+.say .choice{background:#fffdf9;color:var(--ink);font-size:16px;padding:14px 18px;border-radius:16px;max-width:44ch}.choice b{display:block;font:700 25px/1.1 "Mountains of Christmas",Georgia,serif;color:var(--red);margin-bottom:4px}
 .scene{display:block;width:100%;height:auto}
 .hill{position:absolute;left:0;bottom:-1px;width:100%;height:80px;z-index:2}
 .flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
@@ -92,8 +93,9 @@ footer p{margin:0;max-width:66ch}
 <section class="hero" id="hero">
  <div class="wrap">
   <div class="say">
-   <h1>Tell your Secret Santa what you’d love</h1>
-   <p>Find your stocking and drop in your wishes. Then look inside the stocking of the person you drew.</p>
+   <h1>Mortals, help your angels!</h1>
+   <p>Your angel has wings, not mind-reading powers. Fill your wishlist with 2 or 3 things you’d love, preferably up to ₹500 each. Angels have bills too.</p>
+   <p class="choice"><b>It’s their choice!</b> Your angel may follow your wishlist, or may look at it, smile and buy something else entirely. No refunds, no complaints to heaven.</p>
   </div>
   <svg class="scene" viewBox="0 0 560 440" role="img" aria-label="Santa with a sack of gifts beside a Christmas tree topped with the Azista pinwheel">
    <circle cx="330" cy="190" r="176" fill="#e0454b"/><circle cx="330" cy="190" r="136" fill="#ea6560"/>
@@ -139,7 +141,7 @@ footer p{margin:0;max-width:66ch}
   <ul id="wishes"></ul>
   <form id="wish" novalidate>
    <h3 id="mode">Add a wish</h3>
-   <label for="text">What would you like?</label><textarea id="text" maxlength="500"></textarea>
+   <label for="text">What should your angel know?</label><textarea id="text" maxlength="500"></textarea>
    <label for="link">Link to it (optional)</label><input id="link" type="text" inputmode="url" maxlength="2000" placeholder="https://" autocomplete="off">
    <p class="err" id="err" role="alert"></p>
    <div class="row"><button id="save">Add wish</button><button id="cancel" type="button" class="plain" hidden>Cancel</button></div>
@@ -182,7 +184,7 @@ function drawPeople(){
     const n=wishesOf(id).length, li=el('li'), b=el('button',null,n?'has':''); b.type='button'; b.dataset.p=id;
     let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;
     b.innerHTML=stocking(COL[h%COL.length],n>0);
-    b.append(el('b',p.name),el('small',n?`${n} ${n>1?'wishes':'wish'}`:'No wishes yet'));
+    b.append(el('b',p.name),el('small',n?`${n} ${n>1?'wishes':'wish'}`:'Angel is clueless'));
     b.onclick=()=>{location.hash='p'+id};li.append(b);return li}));
   if(focus)[...$('people').querySelectorAll('button')].find(b=>b.dataset.p===focus)?.focus();
   if(loaded)say(!all.length?'The stockings are going up soon. Please check back shortly.':!list.length?'No name matches that search.':'');
@@ -195,7 +197,7 @@ function drawWishes(){
       a.textContent=t;a.href=w.link;a.target='_blank';a.rel='noopener noreferrer';li.append(a)}
     const r=el('div',null,'row'),e=el('button','Edit','plain'),d=el('button','Remove','plain');e.type=d.type='button';
     e.onclick=()=>edit(id,w);d.onclick=()=>remove(id,w,d);r.append(e,d);li.append(r);return li})
-    :[el('li','This stocking is empty. Add the first wish below.')]));
+    :[el('li','Nothing here yet, and somewhere an angel is panicking. Add a wish below.')]));
 }
 const draw=()=>{drawPeople();drawWishes()};
 
