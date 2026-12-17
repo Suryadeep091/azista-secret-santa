@@ -2,22 +2,25 @@
   "rules": {
     ".read": true,
     "people": {
-      "$pid": {
-        ".write": "!data.exists() && newData.exists()",
-        ".validate": "newData.hasChildren(['name'])",
-        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
-        "$other": { ".validate": false }
-      }
+      ".write": false
     },
     "wishes": {
       "$pid": {
         "$wid": {
           ".write": "root.child('people').child($pid).exists()",
           ".validate": "newData.hasChildren(['at']) && (newData.hasChild('text') || newData.hasChild('link'))",
-          "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500" },
-          "link": { ".validate": "newData.isString() && newData.val().length <= 2000 && newData.val().matches(/^https?:\\/\\//)" },
-          "at": { ".validate": "newData.isNumber()" },
-          "$other": { ".validate": false }
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+          },
+          "link": {
+            ".validate": "newData.isString() && newData.val().length <= 2000 && newData.val().matches(/^https?:\\/\\//)"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

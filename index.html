@@ -54,8 +54,6 @@ h2{font-size:38px;color:var(--red)}
 #people b{display:block;font-size:18px;line-height:1.2;overflow-wrap:anywhere;margin-top:8px}
 #people small{font-size:14px;color:var(--soft);font-weight:400}
 #people .has small{color:var(--pine);font-weight:700}
-#adder{margin-top:28px;border-top:2px dashed #e3c3bb;padding-top:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-#adder div{flex:0 1 320px}
 
 dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:22px;background:var(--snow);color:var(--ink);overflow:auto;box-shadow:0 24px 70px #3a0d1088}
 dialog::backdrop{background:#4b060ccc}
@@ -133,7 +131,6 @@ footer p{margin:0;max-width:66ch}
  <div class="tools"><h2>Pick a stocking</h2><div><label for="q">Find a name</label><input id="q" type="search" autocomplete="off"></div></div>
  <p id="note" role="status">Fetching the stockings…</p>
  <ul id="people"></ul>
- <form id="adder" hidden><div><label for="newname">Someone missing? Add their name</label><input id="newname" maxlength="60" required autocomplete="off"></div><button>Hang a stocking</button><p class="err" id="adderr" role="alert"></p></form>
 </main>
 
 <dialog id="dlg" aria-labelledby="who">
@@ -188,8 +185,7 @@ function drawPeople(){
     b.append(el('b',p.name),el('small',n?`${n} ${n>1?'wishes':'wish'}`:'No wishes yet'));
     b.onclick=()=>{location.hash='p'+id};li.append(b);return li}));
   if(focus)[...$('people').querySelectorAll('button')].find(b=>b.dataset.p===focus)?.focus();
-  $('adder').hidden=!loaded;
-  if(loaded)say(!all.length?'No stockings are up yet. Add the first name below.':!list.length?'No name matches that search.':'');
+  if(loaded)say(!all.length?'The stockings are going up soon. Please check back shortly.':!list.length?'No name matches that search.':'');
 }
 function drawWishes(){
   if(!cur)return; const ws=wishesOf(cur);
@@ -225,10 +221,6 @@ $('wish').onsubmit=async ev=>{ev.preventDefault();
   catch{$('err').textContent='Your wish was not saved. Check your connection and try again.'}
   $('save').disabled=false};
 
-$('adder').onsubmit=async ev=>{ev.preventDefault();const name=$('newname').value.trim().replace(/\s+/g,' ');$('adderr').textContent='';if(!name)return;
-  if(people().some(([,p])=>p.name.toLowerCase()===name.toLowerCase())){$('adderr').textContent='That name already has a stocking.';return}
-  try{const r=await api('POST','people',{name});setAt('people/'+r.name,{name});$('newname').value='';$('q').value='';draw()}
-  catch{$('adderr').textContent='The name was not added. Check your connection and try again.'}};
 $('q').oninput=drawPeople;
 
 function route(){const id=decodeURIComponent(location.hash.slice(1)).replace(/^p/,''),p=loaded&&data.people?.[id];
