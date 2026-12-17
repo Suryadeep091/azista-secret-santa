@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Azista Secret Santa wishlists</title>
+<link rel="icon" href="pinwheel.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Mountains+of+Christmas:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--red:#b3121d;--deep:#7d0a14;--snow:#fffdf9;--ink:#3a0d10;--soft:#7b4a4b;--pine:#14573a;--gold:#f6c453}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Mountains of Christmas",Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--pine);color:#fff;font-weight:700;cursor:pointer}
+button:hover{background:#0e4029}button:disabled{opacity:.55;cursor:default}
+button.plain{background:#f7e6e1;color:var(--deep)}button.plain:hover{background:#f0d3cb}
+input,textarea{width:100%;min-height:46px;padding:10px 14px;border:2px solid #e3c3bb;border-radius:12px;background:#fff}
+textarea{min-height:84px;resize:vertical;display:block}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input:focus-visible,textarea:focus-visible{outline-color:var(--pine)}
+label{font-weight:600}[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}
+
+header{background:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px}
+header img{height:60px;width:auto;display:block}
+header p{margin:0;font-weight:600;color:var(--red)}
+
+.hero{position:relative;background:linear-gradient(#8e0b17,#c81e29);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end;gap:8px;position:relative;z-index:1}
+.say{align-self:center;padding-block:36px 84px}
+h1{font-size:clamp(38px,5.6vw,66px)}
+.say p{font-size:18px;max-width:36ch;margin:16px 0 0}
+.scene{display:block;width:100%;height:auto}
+.hill{position:absolute;left:0;bottom:-1px;width:100%;height:80px;z-index:2}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(28px,640px)}}
+
+main{padding-block:12px 64px}
+.tools{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:8px}
+h2{font-size:38px;color:var(--red)}
+.tools div{flex:0 1 300px}
+#note{padding:18px 20px;border-radius:16px;background:#fbe9d0;margin:16px 0;max-width:70ch}
+#people{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#people li{position:relative;padding-top:12px}
+#people li::before{content:"";position:absolute;inset:16px 0 auto;height:7px;background:var(--pine);border-radius:4px}
+#people button{position:relative;display:block;width:100%;background:none;color:var(--ink);padding:0 8px 20px;border-radius:16px;text-align:center}
+#people svg{display:block;width:104px;margin:auto;transform-origin:50% 0;transition:transform .25s}
+#people button:hover svg{transform:rotate(-5deg)}
+#people b{display:block;font-size:18px;line-height:1.2;overflow-wrap:anywhere;margin-top:8px}
+#people small{font-size:14px;color:var(--soft);font-weight:400}
+#people .has small{color:var(--pine);font-weight:700}
+#adder{margin-top:28px;border-top:2px dashed #e3c3bb;padding-top:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+#adder div{flex:0 1 320px}
+
+dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:22px;background:var(--snow);color:var(--ink);overflow:auto;box-shadow:0 24px 70px #3a0d1088}
+dialog::backdrop{background:#4b060ccc}
+.top{background:var(--red);color:#fff;padding:22px 24px 30px;display:flex;gap:16px;justify-content:space-between;align-items:start;position:relative}
+.top::after{content:"";position:absolute;inset:auto 0 -1px;height:14px;background:radial-gradient(circle at 14px 16px,var(--snow) 15px,transparent 16px) 0 0/28px 14px}
+.top h2{color:#fff;font-size:34px;overflow-wrap:anywhere}
+.top button{flex:none;background:#fff;color:var(--deep)}
+.in{padding:14px 24px 24px}
+#wishes{list-style:none;margin:0 0 20px;padding:0}
+#wishes li{padding:14px 0;border-bottom:2px dashed #ecd2cb}
+#wishes p{margin:0;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+#wishes a{display:inline-block;padding-block:6px;color:var(--pine);font-weight:700;overflow-wrap:anywhere}
+#wishes .row{display:flex;gap:8px;margin-top:6px}
+#wishes .row button{font-size:15px;padding-inline:14px}
+form h3{font-size:25px;color:var(--red);margin-bottom:8px}
+form label{display:block;margin:10px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#wish .row{margin-top:14px}
+.err{color:#a30f1a;font-weight:600;margin:8px 0 0}.err:empty{display:none}
+#undo{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:8px 8px 8px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+footer{background:var(--deep);color:#fff}
+footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+footer p{margin:0;max-width:66ch}
+@media(max-width:720px){
+ .hero .wrap{grid-template-columns:minmax(0,1fr)}.say{padding-block:28px 0}.scene{max-width:440px;margin:auto}
+ .top h2{font-size:27px}header img{height:48px}.hill{height:44px}
+ #people{grid-template-columns:repeat(2,minmax(0,1fr))}.tools div{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){.flake{animation:none;display:none}#people svg{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="azista.png" alt="Azista" width="662" height="302"><p>Secret Santa 2026</p></div></header>
+
+<section class="hero" id="hero">
+ <div class="wrap">
+  <div class="say">
+   <h1>Tell your Secret Santa what you’d love</h1>
+   <p>Find your stocking and drop in your wishes. Then look inside the stocking of the person you drew.</p>
+  </div>
+  <svg class="scene" viewBox="0 0 560 440" role="img" aria-label="Santa with a sack of gifts beside a Christmas tree topped with the Azista pinwheel">
+   <circle cx="330" cy="190" r="176" fill="#e0454b"/><circle cx="330" cy="190" r="136" fill="#ea6560"/>
+   <!-- tree -->
+   <rect x="104" y="370" width="26" height="60" fill="#6b3518"/>
+   <g fill="#14573a"><path d="M117 78C100 130 70 160 48 178Q117 206 186 178C164 160 134 130 117 78Z"/><path d="M117 140C96 205 58 244 28 268Q117 302 206 268C176 244 138 205 117 140Z"/><path d="M117 225C90 300 46 350 8 382Q117 416 226 382C188 350 144 300 117 225Z"/></g>
+   <g fill="#0d4029"><path d="M117 78C134 130 164 160 186 178Q155 191 122 192Z"/><path d="M117 198C138 205 176 244 206 268Q165 284 122 285Z"/><path d="M117 290C144 300 188 350 226 382Q175 400 122 399Z"/></g>
+   <g fill="none" stroke="#f6c453" stroke-width="5" stroke-linecap="round"><path d="M72 160Q120 182 160 154"/><path d="M58 246Q120 276 180 242"/><path d="M42 350Q120 386 196 346"/></g>
+   <g><circle cx="98" cy="142" r="8" fill="#ed1c24"/><circle cx="138" cy="200" r="9" fill="#f9a51a"/><circle cx="88" cy="222" r="9" fill="#39a9dc"/><circle cx="152" cy="300" r="10" fill="#c0268c"/><circle cx="78" cy="316" r="10" fill="#ed1c24"/><circle cx="116" cy="336" r="9" fill="#8cc63f"/><circle cx="172" cy="372" r="9" fill="#39a9dc"/><circle cx="60" cy="376" r="9" fill="#f9a51a"/></g>
+   <clipPath id="disc"><circle cx="117" cy="53" r="42"/></clipPath><circle cx="117" cy="53" r="46" fill="#f6c453"/><circle cx="117" cy="53" r="42" fill="#fff"/><image href="pinwheel.png" x="79" y="15" width="76" height="76" clip-path="url(#disc)"/>
+   <!-- sack -->
+   <g><rect x="446" y="178" width="58" height="60" rx="4" fill="#39a9dc" transform="rotate(12 475 208)"/><rect x="468" y="178" width="12" height="60" fill="#fff" transform="rotate(12 475 208)"/><rect x="412" y="168" width="46" height="66" rx="4" fill="#f6c453"/><rect x="430" y="168" width="10" height="66" fill="#b3121d"/>
+   <path d="M412 226Q462 244 512 222C548 280 560 360 534 430H400C388 350 396 280 412 226Z" fill="#8a5528"/><path d="M512 222C548 280 560 360 534 430H490C520 350 512 280 484 233Z" fill="#693c18"/><path d="M406 238Q462 258 518 234" stroke="#f6c453" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+   <!-- body -->
+   <path d="M212 440C206 330 244 262 330 262S454 330 448 440Z" fill="#c4141f"/><path d="M400 284C440 316 452 374 448 440H404C416 380 416 330 400 284Z" fill="#930c17"/>
+   <rect x="212" y="396" width="236" height="26" fill="#2b1512"/><rect x="306" y="390" width="48" height="38" rx="6" fill="#f6c453"/><rect x="317" y="400" width="26" height="18" rx="3" fill="#2b1512"/>
+   <!-- waving arm -->
+   <path d="M246 330C214 318 206 280 214 236" stroke="#c4141f" stroke-width="46" fill="none" stroke-linecap="round"/><path d="M192 236L238 232" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M196 216C188 184 202 168 216 170S240 184 236 214Z" fill="#14573a"/><path d="M232 206C246 202 250 190 244 184S232 188 230 196Z" fill="#14573a"/>
+   <!-- head -->
+   <ellipse cx="330" cy="190" rx="66" ry="64" fill="#f6c6a2"/>
+   <path d="M256 186C250 290 290 352 332 352S412 290 404 186C396 214 376 222 330 222S264 214 256 186Z" fill="#fff"/><path d="M404 186C412 290 374 352 332 352C376 318 388 262 384 216Q400 206 404 186Z" fill="#eadfda"/>
+   <path d="M330 216C312 204 286 212 278 232C300 244 320 240 330 228C340 240 360 244 382 232C374 212 348 204 330 216Z" fill="#fff" stroke="#eadfda" stroke-width="3"/>
+   <path d="M314 246Q330 262 346 246Z" fill="#8e0b17"/>
+   <circle cx="288" cy="202" r="13" fill="#ee9a86"/><circle cx="372" cy="202" r="13" fill="#ee9a86"/><ellipse cx="330" cy="204" rx="14" ry="12" fill="#e58a70"/>
+   <path d="M296 184Q304 173 312 184M348 184Q356 173 364 184" stroke="#2b1512" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M290 166Q302 157 314 164M346 164Q358 157 370 166" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
+   <!-- hat -->
+   <path d="M262 146C268 74 324 34 382 50C426 62 446 106 440 148C424 122 408 112 396 112L398 146Z" fill="#c4141f"/><path d="M340 60C392 62 426 96 440 148C424 122 408 112 396 112L398 146H372C376 110 366 82 340 60Z" fill="#930c17"/>
+   <circle cx="440" cy="160" r="20" fill="#fff"/><rect x="250" y="130" width="160" height="34" rx="17" fill="#fff"/><path d="M262 158H398" stroke="#eadfda" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+ </div>
+ <svg class="hill" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44C200 0 380 14 600 42S1010 76 1200 26V80H0Z" fill="#fffdf9"/></svg>
+</section>
+
+<main class="wrap">
+ <div class="tools"><h2>Pick a stocking</h2><div><label for="q">Find a name</label><input id="q" type="search" autocomplete="off"></div></div>
+ <p id="note" role="status">Fetching the stockings…</p>
+ <ul id="people"></ul>
+ <form id="adder" hidden><div><label for="newname">Someone missing? Add their name</label><input id="newname" maxlength="60" required autocomplete="off"></div><button>Hang a stocking</button><p class="err" id="adderr" role="alert"></p></form>
+</main>
+
+<dialog id="dlg" aria-labelledby="who">
+ <div class="top"><h2 id="who"></h2><button id="close" type="button">Close</button></div>
+ <div class="in">
+  <ul id="wishes"></ul>
+  <form id="wish" novalidate>
+   <h3 id="mode">Add a wish</h3>
+   <label for="text">What would you like?</label><textarea id="text" maxlength="500"></textarea>
+   <label for="link">Link to it (optional)</label><input id="link" type="text" inputmode="url" maxlength="2000" placeholder="https://" autocomplete="off">
+   <p class="err" id="err" role="alert"></p>
+   <div class="row"><button id="save">Add wish</button><button id="cancel" type="button" class="plain" hidden>Cancel</button></div>
+  </form>
+ </div>
+ <div id="undo" hidden role="status"><span>Wish removed.</span><button type="button" class="plain" id="undob">Undo</button></div>
+</dialog>
+
+<footer><div class="wrap"><p>Anyone with this link can read, add and change wishes, so please keep addresses and phone numbers out.</p><p>Merry Christmas from Azista</p></div></footer>
+
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), DB=(window.DB_URL||'').trim().replace(/\/+$/,'');
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+// Stocking colours follow the blades of the Azista pinwheel
+const COL=['#ed1c24','#f47b20','#f9a51a','#8cc63f','#1f9d4d','#17a2a2','#2388cc','#5b3f9b','#c0268c'];
+let data={}, loaded=false, cur=null, editing=null, removed=null, timer;
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!calm)for(let i=0;i<26;i++){const f=el('i',null,'flake'),s=3+i%4*2;f.style.cssText=`left:${(i*37)%100}%;width:${s}px;height:${s}px;animation-duration:${8+i%7*1.6}s;animation-delay:-${i*1.3}s`;$('hero').append(f)}
+
+const api=async(method,path,body)=>{
+  const r=await fetch(`${DB}/${path}.json`,{method,body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);return r.json()};
+const setAt=(path,v)=>{
+  const k=path.split('/').filter(Boolean); if(!k.length){data=v||{};return}
+  let o=data; for(const p of k.slice(0,-1))o=o[p]=(o[p]&&typeof o[p]==='object')?o[p]:{};
+  if(v===null)delete o[k.at(-1)];else o[k.at(-1)]=v};
+const wishesOf=p=>Object.entries(data.wishes?.[p]||{}).sort((a,b)=>a[1].at-b[1].at);
+const people=()=>Object.entries(data.people||{}).filter(([,p])=>p?.name).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+const say=t=>{$('note').hidden=!t;$('note').textContent=t||''};
+
+const stocking=(c,full)=>`<svg viewBox="0 0 104 132" aria-hidden="true"><path d="M52 0v16" stroke="#7a4a22" stroke-width="5"/>${full?'<rect x="34" y="6" width="22" height="28" rx="3" fill="#f6c453"/><rect x="42" y="6" width="6" height="28" fill="#b3121d"/><path d="M66 30V14a8 8 0 0 1 16 0" stroke="#b3121d" stroke-width="6" fill="none" stroke-linecap="round"/>':''}<path d="M30 36H80V82C80 112 62 126 34 126C12 126 6 104 22 96C30 92 30 86 30 78Z" fill="${c}"/><path d="M66 36H80V82C80 112 62 126 34 126C60 116 68 102 66 78Z" fill="#000" opacity=".18"/><path d="M14 102C6 112 14 126 34 126C40 120 36 100 22 96Z" fill="#fffdf9" opacity=".75"/><rect x="22" y="26" width="64" height="24" rx="12" fill="#fff" stroke="#ecd2cb" stroke-width="2"/></svg>`;
+
+function drawPeople(){
+  const q=$('q').value.trim().toLowerCase(), all=people(), list=all.filter(([,p])=>p.name.toLowerCase().includes(q));
+  const focus=document.activeElement?.dataset?.p;
+  $('people').replaceChildren(...list.map(([id,p])=>{
+    const n=wishesOf(id).length, li=el('li'), b=el('button',null,n?'has':''); b.type='button'; b.dataset.p=id;
+    let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;
+    b.innerHTML=stocking(COL[h%COL.length],n>0);
+    b.append(el('b',p.name),el('small',n?`${n} ${n>1?'wishes':'wish'}`:'No wishes yet'));
+    b.onclick=()=>{location.hash='p'+id};li.append(b);return li}));
+  if(focus)[...$('people').querySelectorAll('button')].find(b=>b.dataset.p===focus)?.focus();
+  $('adder').hidden=!loaded;
+  if(loaded)say(!all.length?'No stockings are up yet. Add the first name below.':!list.length?'No name matches that search.':'');
+}
+function drawWishes(){
+  if(!cur)return; const ws=wishesOf(cur);
+  $('wishes').replaceChildren(...(ws.length?ws.map(([id,w])=>{
+    const li=el('li'); if(w.text)li.append(el('p',w.text));
+    if(/^https?:\/\//i.test(w.link||'')){const a=el('a');let t=w.link;try{const u=new URL(w.link);t='Open link on '+u.hostname.replace(/^www\./,'')}catch{}
+      a.textContent=t;a.href=w.link;a.target='_blank';a.rel='noopener noreferrer';li.append(a)}
+    const r=el('div',null,'row'),e=el('button','Edit','plain'),d=el('button','Remove','plain');e.type=d.type='button';
+    e.onclick=()=>edit(id,w);d.onclick=()=>remove(id,w,d);r.append(e,d);li.append(r);return li})
+    :[el('li','This stocking is empty. Add the first wish below.')]));
+}
+const draw=()=>{drawPeople();drawWishes()};
+
+function edit(id,w){editing=id?{id,at:w.at}:null;$('text').value=w?.text||'';$('link').value=w?.link||'';$('err').textContent='';
+  $('mode').textContent=id?'Edit this wish':'Add a wish';$('save').textContent=id?'Save wish':'Add wish';$('cancel').hidden=!id;if(id)$('text').focus()}
+async function remove(id,w,b){b.disabled=true;const p=cur;
+  try{await api('DELETE',`wishes/${p}/${id}`);setAt(`wishes/${p}/${id}`,null);if(editing?.id===id)edit();removed={p,id,w};$('undo').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('undo').hidden=true,8000);draw()}
+  catch{b.disabled=false;$('err').textContent='That wish was not removed. Check your connection and try again.'}}
+$('undob').onclick=async()=>{const r=removed;$('undo').hidden=true;if(!r)return;
+  try{setAt(`wishes/${r.p}/${r.id}`,await api('PUT',`wishes/${r.p}/${r.id}`,r.w));draw()}catch{$('err').textContent='The wish could not be put back. Please add it again.'}};
+$('cancel').onclick=()=>edit();
+
+$('wish').onsubmit=async ev=>{ev.preventDefault();
+  const text=$('text').value.trim();let link=$('link').value.trim();$('err').textContent='';
+  if(!text&&!link){$('err').textContent='Write a wish or paste a link first.';return}
+  if(link){if(!/^[a-z][a-z\d+.-]*:\/\//i.test(link))link='https://'+link;
+    try{const u=new URL(link);if(!/^https?:$/.test(u.protocol)||!u.hostname.includes('.'))throw 0;link=u.href}catch{$('err').textContent='That link does not look right. Copy it from the address bar and paste it again.';return}}
+  const w={at:editing?.at??{'.sv':'timestamp'}};if(text)w.text=text;if(link)w.link=link;
+  const p=cur,e=editing;$('save').disabled=true;
+  try{if(e)setAt(`wishes/${p}/${e.id}`,await api('PUT',`wishes/${p}/${e.id}`,w));
+    else{const r=await api('POST',`wishes/${p}`,w);if(!data.wishes?.[p]?.[r.name])setAt(`wishes/${p}/${r.name}`,{...w,at:Date.now()})}
+    if(cur===p)edit();draw()}
+  catch{$('err').textContent='Your wish was not saved. Check your connection and try again.'}
+  $('save').disabled=false};
+
+$('adder').onsubmit=async ev=>{ev.preventDefault();const name=$('newname').value.trim().replace(/\s+/g,' ');$('adderr').textContent='';if(!name)return;
+  if(people().some(([,p])=>p.name.toLowerCase()===name.toLowerCase())){$('adderr').textContent='That name already has a stocking.';return}
+  try{const r=await api('POST','people',{name});setAt('people/'+r.name,{name});$('newname').value='';$('q').value='';draw()}
+  catch{$('adderr').textContent='The name was not added. Check your connection and try again.'}};
+$('q').oninput=drawPeople;
+
+function route(){const id=decodeURIComponent(location.hash.slice(1)).replace(/^p/,''),p=loaded&&data.people?.[id];
+  if(p){if(cur!==id){cur=id;edit();$('undo').hidden=true}$('who').textContent=p.name+'’s wishlist';drawWishes();if(!$('dlg').open)$('dlg').showModal()}
+  else if($('dlg').open)$('dlg').close()}
+$('close').onclick=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg')&&!$('text').value&&!$('link').value)$('dlg').close()};
+$('dlg').onclose=()=>{cur=null;if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
+addEventListener('hashchange',route);
+
+if(!DB)say('The stockings are going up soon. Please check back shortly.');
+else{
+  const es=new EventSource(DB+'/.json');
+  const on=patch=>e=>{const m=JSON.parse(e.data);if(!m)return;
+    if(patch)for(const[k,v]of Object.entries(m.data||{}))setAt(m.path+'/'+k,v);else setAt(m.path,m.data);
+    const first=!loaded;loaded=true;draw();if(first)route()};
+  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
+  es.onerror=()=>{if(!loaded)say('The wishlists could not be loaded. Still trying. Check your connection.')};
+}
+}
+</script>
+</body>
+</html>
