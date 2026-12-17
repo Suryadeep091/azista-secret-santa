@@ -1,1 +1,1 @@
-{"hosting":{"site":"azista-secret-santa","public":".","ignore":["firebase.json","database.rules.json","**/.*"],"headers":[{"source":"**/*.@(html|js)","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}}
+{"hosting":{"site":"azista-secret-santa","public":".","ignore":["firebase.json","database.rules.json","**/.*","**/.*/**"],"headers":[{"source":"**/*.@(html|js)","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}}
