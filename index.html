@@ -45,6 +45,11 @@ main{padding-block:12px 64px}
 .tools{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:8px}
 h2{font-size:38px;color:var(--red)}
 .tools div{flex:0 1 300px}
+#prog{margin:8px 0 18px;padding:16px 20px;border-radius:16px;background:#fff;border:2px solid #f3dccb;max-width:70ch}
+#prog p{margin:0 0 10px;font-size:17px}#prog p b{font:700 26px/1 "Mountains of Christmas",Georgia,serif;color:var(--red)}
+#bar{height:16px;border-radius:9px;background:#f3e6dc;overflow:hidden}
+#fill{height:100%;width:0;border-radius:9px;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,#fff 10px 20px);box-shadow:inset 0 0 0 1px #b3121d33;transition:width .8s ease}
+#prog small{display:block;margin-top:8px;color:var(--soft);font-size:15px}
 #note{padding:18px 20px;border-radius:16px;background:#fbe9d0;margin:16px 0;max-width:70ch}
 #people{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 #people li{position:relative;padding-top:12px}
@@ -134,6 +139,7 @@ footer p{margin:0;max-width:66ch}
 
 <main class="wrap">
  <div class="tools"><h2>Pick a stocking</h2><div><label for="q">Find a name</label><input id="q" type="search" autocomplete="off"></div></div>
+ <div id="prog" hidden><p><b id="pc">0 of 0</b> mortals have helped their angels 🎁</p><div id="bar" role="progressbar" aria-label="Wishlists filled" aria-valuemin="0"><div id="fill"></div></div><small id="nudge"></small></div>
  <p id="note" role="status">Fetching the stockings…</p>
  <ul id="people"></ul>
 </main>
@@ -208,6 +214,10 @@ function drawPeople(){
     b.append(el('b',p.name),el('small',n?`${n} ${n>1?'wishes':'wish'}`:'Angel is clueless'));
     b.onclick=()=>{location.hash='p'+id};li.append(b);return li}));
   if(focus)[...$('people').querySelectorAll('button')].find(b=>b.dataset.p===focus)?.focus();
+  const done=all.filter(([id])=>wishesOf(id).length).length, tot=all.length, pct=tot?done/tot:0;
+  $('prog').hidden=!tot; $('pc').textContent=`${done} of ${tot}`; $('fill').style.width=(pct*100)+'%';
+  $('bar').setAttribute('aria-valuemax',tot); $('bar').setAttribute('aria-valuenow',done);
+  $('nudge').textContent=done===tot?'Every stocking has a wish. The angels thank you! 🎉':pct>=.75?'Almost there! A few clueless angels left.':pct>=.4?'Halfway-ish! Is your stocking still empty? 👀':done?`${tot-done} angels are still clueless. Don't leave yours guessing!`:'No wishes yet. Be the first mortal to help an angel!';
   if(loaded)say(!all.length?'The stockings are going up soon. Please check back shortly.':!list.length?'No name matches that search.':'');
 }
 function drawWishes(){
