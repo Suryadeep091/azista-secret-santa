@@ -84,7 +84,10 @@ form label{display:block;margin:10px 0 4px}
 .err{color:#a30f1a;font-weight:600;margin:8px 0 0}.err:empty{display:none}
 #undo{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:8px 8px 8px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 
-footer{background:var(--deep);color:#fff}
+footer{background:var(--deep);color:#fff;min-height:170px;position:relative}
+footer p{position:relative;z-index:3;text-shadow:0 1px 4px #4b060c}
+.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.pile{position:absolute;left:0;width:100%;pointer-events:none;z-index:2}
 footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
 footer p{margin:0;max-width:66ch}
 @media(max-width:720px){
@@ -189,7 +192,6 @@ const nid=()=>'-w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)
 const put=(p,w,v)=>api('PATCH','',{[`wishes/${p}/${w}`]:v,[`proofs/${p}/${w}`]:ids[p]?ids[p]+'.'+nid():'-'});
 
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-if(!calm)for(let i=0;i<26;i++){const f=el('i',null,'flake'),s=3+i%4*2;f.style.cssText=`left:${(i*37)%100}%;width:${s}px;height:${s}px;animation-duration:${8+i%7*1.6}s;animation-delay:-${i*1.3}s`;$('hero').append(f)}
 
 const api=async(method,path,body)=>{
   const r=await fetch(`${DB}/${path}.json`,{method,body:body===undefined?undefined:JSON.stringify(body)});
@@ -297,6 +299,65 @@ else{
   es.onerror=()=>{live=false};
 }
 }
+</script>
+<script>
+// Page-wide snowfall that piles up below the last stocking; hovering brushes it off.
+(()=>{
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, dpr=Math.min(devicePixelRatio||1,2), COL=3;
+  const sky=document.createElement('canvas'), pile=document.createElement('canvas');
+  sky.className='sky';pile.className='pile';sky.setAttribute('aria-hidden','true');pile.setAttribute('aria-hidden','true');
+  document.body.append(sky,pile);
+  const sx=sky.getContext('2d'), px=pile.getContext('2d');
+  let W=0,H=0,VW=0,VH=0,top=0,h=[],flakes=[],puffs=[],dirty=true,t0=performance.now();
+  const resizeSky=()=>{VW=innerWidth;VH=innerHeight;sky.width=VW*dpr;sky.height=VH*dpr;sx.setTransform(dpr,0,0,dpr,0,0);
+    const n=calm?0:Math.round(Math.min(90,VW*VH/14000));
+    while(flakes.length<n)flakes.push(newFlake(true));flakes.length=n};
+  const newFlake=any=>({x:Math.random()*VW,y:any?Math.random()*VH:-8,r:1.2+Math.random()*2.6,v:.5+Math.random()*1.1,d:Math.random()*6.3,w:.4+Math.random()*.8});
+  // The pile spans from just under the last stocking's label to the very bottom of the page.
+  const region=()=>{
+    const foot=document.querySelector('footer'); if(!foot)return;
+    const labels=document.querySelectorAll('#people li small'), last=labels[labels.length-1];
+    const bottom=foot.getBoundingClientRect().bottom+scrollY;
+    const nt=Math.round((last?last.getBoundingClientRect().bottom+scrollY+8:foot.getBoundingClientRect().top+scrollY));
+    const nw=document.documentElement.clientWidth, nh=Math.max(40,Math.round(bottom-nt));
+    if(nw===W&&nh===H&&nt===top)return;
+    const cols=Math.ceil(nw/COL)+1, old=h;
+    h=Array.from({length:cols},(_,i)=>{if(old.length){const j=i*(old.length-1)/(cols-1),a=Math.floor(j);return old[a]+(old[Math.min(a+1,old.length-1)]-old[a])*(j-a)}
+      return 26+Math.sin(i*.09)*6+Math.sin(i*.023+1)*8});
+    W=nw;H=nh;top=nt;pile.style.top=top+'px';pile.style.height=H+'px';pile.width=W*dpr;pile.height=H*dpr;px.setTransform(dpr,0,0,dpr,0,0);
+    for(let i=0;i<h.length;i++)h[i]=Math.min(h[i],H-2);dirty=true};
+  const settle=()=>{for(let k=0;k<2;k++)for(let i=1;i<h.length;i++){const d=h[i]-h[i-1];if(Math.abs(d)>2.2){const m=d*.25;h[i]-=m;h[i-1]+=m;dirty=true}}};
+  const land=x=>{const c=Math.round(x/COL),R=4+Math.random()*4;
+    for(let i=-R;i<=R;i++){const k=c+i;if(k<0||k>=h.length)continue;h[k]=Math.min(H-2,h[k]+2.2*Math.cos(i/R*1.5))}dirty=true};
+  const drawPile=()=>{px.clearRect(0,0,W,H);px.beginPath();px.moveTo(0,H);
+    for(let i=0;i<h.length;i++)px.lineTo(i*COL,H-h[i]);px.lineTo(W,H);px.closePath();
+    const g=px.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#e4ecf5');px.fillStyle=g;px.fill();
+    px.beginPath();for(let i=0;i<h.length;i++)px[i?'lineTo':'moveTo'](i*COL,H-h[i]+1);px.strokeStyle='#c7d5e4';px.lineWidth=2;px.stroke();dirty=false};
+  // Brush: snow above the pointer is swept away and puffs up.
+  const brush=(cx,cy)=>{const ly=cy+scrollY-top;if(ly<-30||ly>H)return;const c=Math.round(cx/COL),R=Math.round(34/COL);
+    for(let i=-R;i<=R;i++){const k=c+i;if(k<0||k>=h.length)continue;
+      const lim=Math.max(0,H-ly-Math.sqrt(R*R-i*i)*COL*.55), cut=h[k]-lim;
+      if(cut>0){h[k]=lim;dirty=true;if(!calm&&puffs.length<260&&Math.random()<Math.min(1,cut/6))
+        puffs.push({x:k*COL,y:top+H-lim-scrollY,vx:(Math.random()-.5)*3+(k-c)*.25,vy:-1.5-Math.random()*2.5,r:1+Math.random()*2.2,a:1})}}};
+  addEventListener('pointermove',e=>brush(e.clientX,e.clientY),{passive:true});
+  addEventListener('touchmove',e=>{for(const t of e.touches)brush(t.clientX,t.clientY)},{passive:true});
+  const frame=now=>{const dt=Math.min(3,(now-t0)/16.7);t0=now;
+    const pt=top-scrollY;sx.clearRect(0,0,VW,VH);
+    sx.fillStyle='#fff';sx.strokeStyle='rgba(110,140,175,.45)';sx.lineWidth=.8;
+    for(const f of flakes){f.y+=f.v*dt;f.d+=.02*dt;f.x+=Math.sin(f.d)*f.w*dt*.6;
+      if(f.x<-5)f.x=VW+5;if(f.x>VW+5)f.x=-5;
+      const c=Math.round(f.x/COL),surf=pt+H-(h[c]??0);
+      if(f.y>=surf-f.r&&pt<VH&&c>=0&&c<h.length){land(f.x);Object.assign(f,newFlake())}
+      else if(f.y>VH+8)Object.assign(f,newFlake());
+      sx.beginPath();sx.arc(f.x,f.y,f.r,0,6.3);sx.fill();sx.stroke()}
+    for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.12*dt;p.a-=.022*dt;
+      if(p.a<=0){puffs.splice(i,1);continue}sx.globalAlpha=p.a;sx.beginPath();sx.arc(p.x,p.y,p.r,0,6.3);sx.fill();sx.stroke()}
+    sx.globalAlpha=1;settle();if(dirty)drawPile();requestAnimationFrame(frame)};
+  const ro=new ResizeObserver(()=>{region();});ro.observe(document.body);
+  new MutationObserver(()=>requestAnimationFrame(region)).observe(document.getElementById('people'),{childList:true});
+  addEventListener('resize',()=>{resizeSky();region()});
+  resizeSky();region();requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
