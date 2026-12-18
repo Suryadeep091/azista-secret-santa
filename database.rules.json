@@ -1,13 +1,32 @@
 {
   "rules": {
-    ".read": true,
     "people": {
+      ".read": true,
       ".write": false
     },
-    "wishes": {
+    "keys": {
+      ".read": false,
+      ".write": false
+    },
+    "proofs": {
       "$pid": {
         "$wid": {
-          ".write": "root.child('people').child($pid).exists()",
+          ".write": true,
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        }
+      }
+    },
+    "checks": {
+      "$pid": {
+        ".write": "root.child('keys').child($pid).exists() && newData.parent().parent().child('proofs').child($pid).child('_c').val().beginsWith(root.child('keys').child($pid).val() + '.') && newData.parent().parent().child('proofs').child($pid).child('_c').val() !== root.child('proofs').child($pid).child('_c').val()",
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "wishes": {
+      ".read": true,
+      "$pid": {
+        "$wid": {
+          ".write": "root.child('people').child($pid).exists() && (!root.child('keys').child($pid).exists() || (newData.parent().parent().parent().child('proofs').child($pid).child($wid).val().beginsWith(root.child('keys').child($pid).val() + '.') && newData.parent().parent().parent().child('proofs').child($pid).child($wid).val() !== root.child('proofs').child($pid).child($wid).val()))",
           ".validate": "newData.hasChildren(['at']) && (newData.hasChild('text') || newData.hasChild('link'))",
           "text": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"

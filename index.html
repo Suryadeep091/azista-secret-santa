@@ -69,6 +69,8 @@ dialog::backdrop{background:#4b060ccc}
 #wishes a{display:inline-block;padding-block:6px;color:var(--pine);font-weight:700;overflow-wrap:anywhere}
 #wishes .row{display:flex;gap:8px;margin-top:6px}
 #wishes .row button{font-size:15px;padding-inline:14px}
+#ask{border-top:2px dashed #ecd2cb;padding-top:16px}#ask .tip{margin-bottom:12px}
+#idd{width:min(420px,calc(100vw - 24px))}#idd .in{padding:22px 24px}#idd .row{margin-top:14px}
 form h3{font-size:25px;color:var(--red);margin-bottom:8px}
 .tip{margin:0;color:var(--soft)}.tip b{color:var(--red);font-size:18px}
 form label{display:block;margin:10px 0 4px}
@@ -140,6 +142,7 @@ footer p{margin:0;max-width:66ch}
  <div class="top"><h2 id="who"></h2><button id="close" type="button">Close</button></div>
  <div class="in">
   <ul id="wishes"></ul>
+  <div id="ask"><p class="tip" id="asktip"></p><button id="askb" type="button">Add a wish</button></div>
   <form id="wish" novalidate>
    <h3 id="mode">Add a wish</h3>
    <p class="tip">Keep each wish under or around <b>₹500</b>. Add as many as you like, one at a time.</p>
@@ -152,16 +155,32 @@ footer p{margin:0;max-width:66ch}
  <div id="undo" hidden role="status"><span>Wish removed.</span><button type="button" class="plain" id="undob">Undo</button></div>
 </dialog>
 
+<dialog id="idd" aria-labelledby="idh">
+ <form id="idf" class="in" novalidate>
+  <h3 id="idh">Is this your stocking?</h3>
+  <p class="tip" id="idtip"></p>
+  <label for="empid">Employee ID</label><input id="empid" inputmode="numeric" autocomplete="off" maxlength="12">
+  <p class="err" id="iderr" role="alert"></p>
+  <div class="row"><button id="idgo">Unlock</button><button id="idx" type="button" class="plain">Cancel</button></div>
+ </form>
+</dialog>
+
 <footer><div class="wrap"><p>Merry Christmas from Azista</p></div></footer>
 
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i), DB=(window.DB_URL||'').trim().replace(/\/+$/,'');
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 // Stocking colours follow the blades of the Azista pinwheel
 const COL=['#ed1c24','#f47b20','#f9a51a','#8cc63f','#1f9d4d','#17a2a2','#2388cc','#5b3f9b','#c0268c'];
-let data={}, loaded=false, cur=null, editing=null, removed=null, timer;
+let data={}, loaded=false, cur=null, editing=null, removed=null, timer, then=null;
+// Employee IDs typed on this device, per stocking (kept until the tab closes)
+let ids={};try{ids=JSON.parse(sessionStorage.getItem('ss-ids'))||{}}catch{}
+const locked=p=>!!data.people?.[p]?.locked, can=p=>!locked(p)||!!ids[p];
+const nid=()=>'-w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// Every change is sent together with the ID; the database rules compare it
+const put=(p,w,v)=>api('PATCH','',{[`wishes/${p}/${w}`]:v,[`proofs/${p}/${w}`]:ids[p]?ids[p]+'.'+nid():'-'});
 
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(!calm)for(let i=0;i<26;i++){const f=el('i',null,'flake'),s=3+i%4*2;f.style.cssText=`left:${(i*37)%100}%;width:${s}px;height:${s}px;animation-duration:${8+i%7*1.6}s;animation-delay:-${i*1.3}s`;$('hero').append(f)}
@@ -197,9 +216,11 @@ function drawWishes(){
     const li=el('li'); if(w.text)li.append(el('p',w.text));
     if(/^https?:\/\//i.test(w.link||'')){const a=el('a');let t=w.link;try{const u=new URL(w.link);t='Open link on '+u.hostname.replace(/^www\./,'')}catch{}
       a.textContent=t;a.href=w.link;a.target='_blank';a.rel='noopener noreferrer';li.append(a)}
-    const r=el('div',null,'row'),e=el('button','Edit','plain'),d=el('button','Remove','plain');e.type=d.type='button';
-    e.onclick=()=>edit(id,w);d.onclick=()=>remove(id,w,d);r.append(e,d);li.append(r);return li})
-    :[el('li','Nothing here yet, and somewhere an angel is panicking. Add a wish below.')]));
+    if(can(cur)){const r=el('div',null,'row'),e=el('button','Edit','plain'),d=el('button','Remove','plain');e.type=d.type='button';
+    e.onclick=()=>edit(id,w);d.onclick=()=>remove(id,w,d);r.append(e,d);li.append(r)}return li})
+    :[el('li',can(cur)?'Nothing here yet, and somewhere an angel is panicking. Add a wish below.':'Nothing here yet, and somewhere an angel is panicking.')]));
+  const ok=can(cur),first=data.people[cur].name.split(' ')[0];$('wish').hidden=!ok;$('ask').hidden=ok;
+  $('asktip').textContent=`Only ${first} can change this list. Is this your stocking? Unlock it with your employee ID.`;
 }
 const label=()=>{const more=cur&&wishesOf(cur).length;$('mode').textContent=editing?'Edit this wish':more?'Add another wish':'Add a wish';$('save').textContent=editing?'Save wish':more?'Add another wish':'Add wish'};
 const draw=()=>{drawPeople();drawWishes()};
@@ -207,10 +228,10 @@ const draw=()=>{drawPeople();drawWishes()};
 function edit(id,w){editing=id?{id,at:w.at}:null;$('text').value=w?.text||'';$('link').value=w?.link||'';$('err').textContent='';
   label();$('cancel').hidden=!id;if(id)$('text').focus()}
 async function remove(id,w,b){b.disabled=true;const p=cur;
-  try{await api('DELETE',`wishes/${p}/${id}`);setAt(`wishes/${p}/${id}`,null);if(editing?.id===id)edit();removed={p,id,w};$('undo').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('undo').hidden=true,8000);draw()}
-  catch{b.disabled=false;$('err').textContent='That wish was not removed. Check your connection and try again.'}}
+  try{await put(p,id,null);setAt(`wishes/${p}/${id}`,null);if(editing?.id===id)edit();removed={p,id,w};$('undo').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('undo').hidden=true,8000);draw()}
+  catch(x){b.disabled=false;$('err').textContent=x.message==='401'?'This stocking is locked. Close it and unlock it with the employee ID again.':'That wish was not removed. Check your connection and try again.'}}
 $('undob').onclick=async()=>{const r=removed;$('undo').hidden=true;if(!r)return;
-  try{setAt(`wishes/${r.p}/${r.id}`,await api('PUT',`wishes/${r.p}/${r.id}`,r.w));draw()}catch{$('err').textContent='The wish could not be put back. Please add it again.'}};
+  try{await put(r.p,r.id,r.w);setAt(`wishes/${r.p}/${r.id}`,r.w);draw()}catch{$('err').textContent='The wish could not be put back. Please add it again.'}};
 $('cancel').onclick=()=>edit();
 
 $('wish').onsubmit=async ev=>{ev.preventDefault();
@@ -220,33 +241,48 @@ $('wish').onsubmit=async ev=>{ev.preventDefault();
     try{const u=new URL(link);if(!/^https?:$/.test(u.protocol)||!u.hostname.includes('.'))throw 0;link=u.href}catch{$('err').textContent='That link does not look right. Copy it from the address bar and paste it again.';return}}
   const w={at:editing?.at??{'.sv':'timestamp'}};if(text)w.text=text;if(link)w.link=link;
   const p=cur,e=editing;$('save').disabled=true;
-  try{if(e)setAt(`wishes/${p}/${e.id}`,await api('PUT',`wishes/${p}/${e.id}`,w));
-    else{const r=await api('POST',`wishes/${p}`,w);if(!data.wishes?.[p]?.[r.name])setAt(`wishes/${p}/${r.name}`,{...w,at:Date.now()})}
+  const k=e?e.id:nid();
+  try{await put(p,k,w);if(!e||data.wishes?.[p]?.[k])setAt(`wishes/${p}/${k}`,{...w,at:e?w.at:data.wishes?.[p]?.[k]?.at??Date.now()})
     if(cur===p)edit();draw()}
-  catch{$('err').textContent='Your wish was not saved. Check your connection and try again.'}
+  catch(x){$('err').textContent=x.message==='401'?'This stocking is locked. Close it and unlock it with the employee ID again.':'Your wish was not saved. Check your connection and try again.'}
   $('save').disabled=false};
 
+$('askb').onclick=()=>{const p=cur;$('empid').value='';$('iderr').textContent='';
+  $('idtip').textContent=`Enter ${data.people[p].name}’s employee ID to add, edit or remove wishes here.`;
+  then=()=>{drawWishes();$('text').focus()};$('idd').showModal()};
+$('idx').onclick=()=>$('idd').close();
+$('idf').onsubmit=async ev=>{ev.preventDefault();const p=cur,v=$('empid').value.replace(/[^0-9]/g,'');$('iderr').textContent='';
+  if(!v){$('iderr').textContent='Type the employee ID, numbers only.';return}
+  $('idgo').disabled=true;
+  try{await api('PATCH','',{[`proofs/${p}/_c`]:v+'.'+nid(),[`checks/${p}`]:{'.sv':'timestamp'}});
+    ids[p]=v;try{sessionStorage.setItem('ss-ids',JSON.stringify(ids))}catch{}
+    $('idd').close();if(cur===p)then?.()}
+  catch(x){$('iderr').textContent=x.message==='401'?`That isn’t ${data.people[p].name.split(' ')[0]}’s employee ID. Check it and try again.`:'Could not check the ID. Check your connection and try again.'}
+  $('idgo').disabled=false};
 $('q').oninput=drawPeople;
 
 function route(){const id=decodeURIComponent(location.hash.slice(1)).replace(/^p/,''),p=loaded&&data.people?.[id];
   if(p){if(cur!==id){cur=id;edit();$('undo').hidden=true}$('who').textContent=p.name+'’s wishlist';drawWishes();if(!$('dlg').open)$('dlg').showModal()}
   else if($('dlg').open)$('dlg').close()}
 $('close').onclick=()=>$('dlg').close();
-$('dlg').onclick=e=>{if(e.target===$('dlg')&&!$('text').value&&!$('link').value)$('dlg').close()};
+$('dlg').onclick=e=>{if(e.target===$('dlg')&&!$('idd').open&&!$('text').value&&!$('link').value)$('dlg').close()};
 $('dlg').onclose=()=>{cur=null;if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
 addEventListener('hashchange',route);
 
 if(!DB)say('The stockings are going up soon. Please check back shortly.');
 else{
-  let live=false;
+  let live=false,tick=0;
   const show=()=>{const first=!loaded;loaded=true;draw();if(first)route()};
-  // Plain fetch for a fast first load, repeated only while the live stream is down or blocked
-  const poll=async()=>{if(live||document.hidden&&loaded)return;try{const d=await api('GET','');if(!live&&!$('save').disabled){data=d||{};show()}}catch{if(!loaded)say('The wishlists could not be loaded. Still trying. Check your connection.')}};
+  // Names: fetched at load and every minute. Wishes: live stream, with fetching as a fallback while it is down
+  const poll=async()=>{if(document.hidden&&loaded)return;const w=!live,n=!loaded||tick++%6==0;if(!w&&!n)return;
+    try{const[pp,ww]=await Promise.all([n?api('GET','people'):null,w?api('GET','wishes'):null]);
+      if(n)data.people=pp||{};if(w&&!live&&!$('save').disabled)data.wishes=ww||{};if(data.people)show()}
+    catch{if(!loaded)say('The wishlists could not be loaded. Still trying. Check your connection.')}};
   poll();setInterval(poll,10000);
-  const es=new EventSource(DB+'/.json');
-  const on=patch=>e=>{const m=JSON.parse(e.data);if(!m)return;
-    if(patch)for(const[k,v]of Object.entries(m.data||{}))setAt(m.path+'/'+k,v);else setAt(m.path,m.data);
-    live=true;show()};
+  const es=new EventSource(DB+'/wishes.json');
+  const on=patch=>e=>{const m=JSON.parse(e.data);if(!m)return;const at='wishes'+(m.path==='/'?'':m.path);
+    if(patch)for(const[k,v]of Object.entries(m.data||{}))setAt(at+'/'+k,v);else setAt(at,m.data);
+    live=true;if(data.people)show()};
   es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
   es.onerror=()=>{live=false};
 }
